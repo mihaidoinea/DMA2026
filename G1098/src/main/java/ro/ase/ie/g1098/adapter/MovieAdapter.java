@@ -11,6 +11,7 @@ import android.widget.RatingBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
@@ -19,6 +20,7 @@ import com.google.android.material.chip.Chip;
 import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 import ro.ase.ie.g1098.R;
 import ro.ase.ie.g1098.model.Movie;
@@ -31,7 +33,7 @@ public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.MovieViewHol
         void onMovieDeleteRequest(int position);
     }
 
-    private final List<Movie> movies;
+    private List<Movie> movies;   // replaced by submitMovies()
     private final OnMovieListener listener;   // may be null
 
     private static final SimpleDateFormat YEAR = new SimpleDateFormat("yyyy", Locale.US);
@@ -39,6 +41,51 @@ public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.MovieViewHol
     public MovieAdapter(List<Movie> movies, OnMovieListener listener) {
         this.movies = movies;
         this.listener = listener;
+    }
+
+    /**
+     * Shows a new list. DiffUtil compares it with the old one and animates only what changed
+     * (a removed row, a new row, an edited row). The list must not be changed afterwards.
+     */
+    public void submitMovies(List<Movie> newMovies) {
+        List<Movie> oldMovies = this.movies;
+        DiffUtil.DiffResult diff = DiffUtil.calculateDiff(new DiffUtil.Callback() {
+            @Override
+            public int getOldListSize() {
+                return oldMovies.size();
+            }
+
+            @Override
+            public int getNewListSize() {
+                return newMovies.size();
+            }
+
+            @Override
+            public boolean areItemsTheSame(int oldPos, int newPos) {
+                return oldMovies.get(oldPos).equals(newMovies.get(newPos));   // same title + release
+            }
+
+            @Override
+            public boolean areContentsTheSame(int oldPos, int newPos) {
+                return sameContent(oldMovies.get(oldPos), newMovies.get(newPos));
+            }
+        });
+        this.movies = newMovies;
+        diff.dispatchUpdatesTo(this);
+    }
+
+    /** Movie.equals() only compares title and release, so the other fields are compared here. */
+    private static boolean sameContent(Movie a, Movie b) {
+        return Objects.equals(a.getTitle(), b.getTitle())
+                && Objects.equals(a.getRelease(), b.getRelease())
+                && Objects.equals(a.getGenre(), b.getGenre())
+                && Double.compare(a.getBudget(), b.getBudget()) == 0
+                && a.getDuration() == b.getDuration()
+                && Float.compare(a.getRating(), b.getRating()) == 0
+                && a.isWatched() == b.isWatched()
+                && Objects.equals(a.getApproval(), b.getApproval())
+                && a.isOnWatchlist() == b.isOnWatchlist()
+                && Objects.equals(a.getPoster(), b.getPoster());
     }
 
     @NonNull

@@ -20,6 +20,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -31,14 +32,13 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.GregorianCalendar;
 import java.util.List;
 
 import ro.ase.ie.g1098.adapter.MovieAdapter;
 import ro.ase.ie.g1098.model.Movie;
 import ro.ase.ie.g1098.R;
-import ro.ase.ie.g1098.network.NetworkService;
+import ro.ase.ie.g1098.viewmodel.MovieViewModel;
+import ro.ase.ie.g1098.viewmodel.UiState;
 
 public class MainActivity extends AppCompatActivity implements MovieAdapter.OnMovieListener {
 
@@ -47,10 +47,10 @@ public class MainActivity extends AppCompatActivity implements MovieAdapter.OnMo
     private FloatingActionButton fabInsert;
     private RecyclerView recyclerView;
     private ActivityResultLauncher<Intent> launcher;
-    private final List<Movie> movies = new ArrayList<>();
     //    private ArrayAdapter<Movie> movieAdapter;
     private MovieAdapter movieAdapter;
-    private final NetworkService networkService = new NetworkService();
+    private MovieViewModel viewModel;   // holds the list and the state; survives rotation
+    private Snackbar errorSnackbar;
 
     private SwipeRefreshLayout swipeRefresher;
 
@@ -65,8 +65,9 @@ public class MainActivity extends AppCompatActivity implements MovieAdapter.OnMo
             return insets;
         });
 
-        addSampleMovies();
-        movieAdapter = new MovieAdapter(movies, this);
+        // The adapter starts empty: the list comes from the ViewModel (see render())
+        movieAdapter = new MovieAdapter(new ArrayList<>(), this);
+        viewModel = new ViewModelProvider(this).get(MovieViewModel.class);
 
 //        movieAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, movies);
         initControls();
@@ -82,15 +83,9 @@ public class MainActivity extends AppCompatActivity implements MovieAdapter.OnMo
                             Movie movie = (Movie) intent.getSerializableExtra(MOVIE_EXTRA);
                             int position = intent.getIntExtra(POSITION_EXTRA, -1);
                             if(position == -1)
-                            {
-                                movies.add(movie);
-                                movieAdapter.notifyDataSetChanged();
-                            }
+                                viewModel.addMovie(movie);
                             else
-                            {
-                                movies.set(position, movie);
-                                movieAdapter.notifyDataSetChanged();
-                            }
+                                viewModel.updateMovie(position, movie);
                         }
                         else
                             Toast.makeText(MainActivity.this, "Action was cancelled by the user!", Toast.LENGTH_SHORT).show();
@@ -98,48 +93,29 @@ public class MainActivity extends AppCompatActivity implements MovieAdapter.OnMo
                 });
 
         setupSwipeToDelete();
-        loadRemoteMovies();
+        viewModel.getState().observe(this, this::render);   // render() runs on every new state
     }
 
-    // ---------- Download movies from the server ----------
+    /** Draws a UiState. The only place where the screen is updated. */
+    private void render(UiState state) {
+        movieAdapter.submitMovies(state.movies);
+        swipeRefresher.setRefreshing(state.loading);
 
-    private void loadRemoteMovies() {
-        networkService.loadMovies(new NetworkService.MoviesCallback() {
-            // Both callbacks run on the main thread, so the list and the views can be updated directly
-            @Override
-            public void onSuccess(List<Movie> remoteMovies) {
-
-                if (isFinishing() || isDestroyed()) return;// activity closed while downloading
-
-                swipeRefresher.setRefreshing(false);
-                if (remoteMovies.isEmpty()) {
-                    Toast.makeText(MainActivity.this, "No movies on the server", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                int counter = 0;
-                int start = movies.size(); // append after the local movies
-                for(Movie m: remoteMovies){
-                    if(!movies.contains(m)){
-                        movies.add(m);
-                        counter++;
-                    }
-                }
-               // movies.addAll(remoteMovies);
-                movieAdapter.notifyItemRangeInserted(start, remoteMovies.size());
-                Toast.makeText(MainActivity.this,
-                        counter + " movies downloaded", Toast.LENGTH_SHORT).show();
+        if (state.error == null) {
+            if (errorSnackbar != null) {
+                errorSnackbar.dismiss();
+                errorSnackbar = null;
             }
+        } else if (errorSnackbar == null || !errorSnackbar.isShown()) {
+            errorSnackbar = Snackbar.make(recyclerView, state.error, Snackbar.LENGTH_INDEFINITE)
+                    .setAction("Retry", v -> viewModel.loadRemoteMovies());
+            errorSnackbar.show();
+        }
 
-            @Override
-            public void onError(String message) {
-                if (isFinishing() || isDestroyed()) return;
-                swipeRefresher.setRefreshing(false);
-
-                Snackbar.make(recyclerView, message, Snackbar.LENGTH_INDEFINITE)
-                        .setAction("Retry", v -> loadRemoteMovies())
-                        .show();
-            }
-        });
+        if (state.message != null) {
+            Toast.makeText(this, state.message, Toast.LENGTH_SHORT).show();
+            viewModel.messageShown();   // so it is not shown again after a rotation
+        }
     }
 
     private void initListeners() {
@@ -151,7 +127,7 @@ public class MainActivity extends AppCompatActivity implements MovieAdapter.OnMo
             }
         });
      swipeRefresher.setOnRefreshListener(()->{
-         loadRemoteMovies();
+         viewModel.loadRemoteMovies();
      });
        /* listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
@@ -159,12 +135,6 @@ public class MainActivity extends AppCompatActivity implements MovieAdapter.OnMo
 
             }
         });*/
-    }
-
-    @Override
-    protected void onDestroy() {
-        networkService.shutdown();   // stop a running download
-        super.onDestroy();
     }
 
     private void initControls() {
@@ -175,48 +145,10 @@ public class MainActivity extends AppCompatActivity implements MovieAdapter.OnMo
         swipeRefresher=findViewById(R.id.swipeRefresher);
     }
 
-    private void addSampleMovies() {
-        movies.add(new Movie(
-                "Inception",
-                new GregorianCalendar(2010, Calendar.JULY, 16).getTime(),
-                "Sci-Fi",
-                160000000,
-                148,
-                4.5f,
-                true,
-                "PG-13",
-                false,
-                "https://cdng.europosters.eu/pod_public/1300/263129.jpg"));
-
-        movies.add(new Movie(
-                "Toy Story",
-                new GregorianCalendar(1995, Calendar.NOVEMBER, 22).getTime(),
-                "Animation",
-                30000000,
-                81,
-                4f,
-                true,
-                "G",
-                false,
-                "https://cdn.posteritati.com/posters/000/000/057/815/toy-story-4-md-web.jpg"));
-
-        movies.add(new Movie(
-                "The Matrix",
-                new GregorianCalendar(1999, Calendar.MARCH, 31).getTime(),
-                "Action",
-                63000000,
-                136,
-                0f,          // not watched yet → not rated
-                false,
-                "R",
-                true,
-                "https://render.fineartamerica.com/images/rendered/default/poster/6/8/break/images/artworkimages/medium/3/the-matrix-bo-kev.jpg"));
-    }
-
     @Override
     public void onMovieClick(Movie movie, int position) {
         Intent intent = new Intent(MainActivity.this, ItemActivity.class);
-        intent.putExtra(MOVIE_EXTRA, movies.get(position));
+        intent.putExtra(MOVIE_EXTRA, movie);
         intent.putExtra(POSITION_EXTRA, position);
         launcher.launch(intent);
     }
@@ -285,7 +217,7 @@ public class MainActivity extends AppCompatActivity implements MovieAdapter.OnMo
     // ---------- Confirm → delete → undo ----------
 
     private void confirmDelete(int position) {
-        Movie movie = movies.get(position);
+        Movie movie = viewModel.getMovie(position);
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Delete movie?")
                 .setMessage("\"" + movie.getTitle() + "\" will be removed from your list.")
@@ -302,14 +234,11 @@ public class MainActivity extends AppCompatActivity implements MovieAdapter.OnMo
     }
 
     private void deleteMovie(int position) {
-        final Movie removed = movies.remove(position);
-        movieAdapter.notifyItemRemoved(position);
+        final Movie removed = viewModel.deleteMovie(position);
 
         Snackbar.make(recyclerView, "\"" + removed.getTitle() + "\" deleted", Snackbar.LENGTH_LONG)
                 .setAction("Undo", v -> {
-                    int restoreAt = Math.min(position, movies.size());   // list may have shrunk meanwhile
-                    movies.add(restoreAt, removed);
-                    movieAdapter.notifyItemInserted(restoreAt);
+                    int restoreAt = viewModel.restoreMovie(position, removed);
                     recyclerView.scrollToPosition(restoreAt);
                 })
                 .show();
