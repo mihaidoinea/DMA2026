@@ -1,4 +1,4 @@
-package ro.ase.ie.dma08b;
+package ro.ase.ie.dma08;
 
 import android.content.Context;
 

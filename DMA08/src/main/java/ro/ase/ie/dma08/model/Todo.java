@@ -1,4 +1,4 @@
-package ro.ase.ie.dma08b.model;
+package ro.ase.ie.dma08.model;
 
 import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;

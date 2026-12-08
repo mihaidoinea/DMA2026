@@ -1,4 +1,4 @@
-package ro.ase.ie.dma08b.data.local;
+package ro.ase.ie.dma08.data.local;
 
 import androidx.room.Dao;
 import androidx.room.Insert;
@@ -8,7 +8,7 @@ import androidx.room.Transaction;
 
 import java.util.List;
 
-import ro.ase.ie.dma08b.model.Todo;
+import ro.ase.ie.dma08.model.Todo;
 
 /**
  * DAO = Data Access Object: the SQL operations on the "todos" table.

@@ -14,6 +14,16 @@
         android:layout_height="?attr/actionBarSize"
         app:title="@string/screen_title" />
 
+    <!-- Where the list came from: Firebase, REST API or Room -->
+    <TextView
+        android:id="@+id/tvSource"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="6dp"
+        android:textAppearance="?attr/textAppearanceLabelLarge"
+        android:visibility="gone" />
+
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"

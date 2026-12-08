@@ -1,4 +1,4 @@
-package ro.ase.ie.dma08b.network;
+package ro.ase.ie.dma08.network;
 
 import java.util.concurrent.TimeUnit;
 
@@ -6,7 +6,7 @@ import okhttp3.OkHttpClient;
 import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
-import ro.ase.ie.dma08b.BuildConfig;
+import ro.ase.ie.dma08.BuildConfig;
 
 /** Builds Retrofit once for the whole app: creating it is expensive. */
 public final class ApiClient {

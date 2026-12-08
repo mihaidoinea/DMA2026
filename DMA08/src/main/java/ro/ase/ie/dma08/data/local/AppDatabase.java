@@ -1,4 +1,4 @@
-package ro.ase.ie.dma08b.data.local;
+package ro.ase.ie.dma08.data.local;
 
 import android.content.Context;
 
@@ -6,7 +6,7 @@ import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
 
-import ro.ase.ie.dma08b.model.Todo;
+import ro.ase.ie.dma08.model.Todo;
 
 /**
  * The SQLite database of the app (file "todos.db" in the app's private storage).

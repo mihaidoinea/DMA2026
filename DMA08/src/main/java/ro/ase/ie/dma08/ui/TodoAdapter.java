@@ -1,4 +1,4 @@
-package ro.ase.ie.dma08b.ui;
+package ro.ase.ie.dma08.ui;
 
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
@@ -8,9 +8,9 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
-import ro.ase.ie.dma08b.R;
-import ro.ase.ie.dma08b.databinding.ItemTodoBinding;
-import ro.ase.ie.dma08b.model.Todo;
+import ro.ase.ie.dma08.R;
+import ro.ase.ie.dma08.databinding.ItemTodoBinding;
+import ro.ase.ie.dma08.model.Todo;
 
 /**
  * ListAdapter = RecyclerView.Adapter + DiffUtil: when a new list is submitted,

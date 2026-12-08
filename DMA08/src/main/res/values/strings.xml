@@ -8,4 +8,7 @@
     <string name="error_server">The server could not handle the request (HTTP %1$d).</string>
     <string name="error_unexpected">Unexpected data received from the server.</string>
     <string name="showing_saved_todos">Couldn\'t refresh. Showing the todos saved last time.</string>
+    <string name="source_firebase">Source: Firebase (copied to Room)</string>
+    <string name="source_network">Source: REST API (copied to Room)</string>
+    <string name="source_room">Source: local database (Room)</string>
 </resources>
