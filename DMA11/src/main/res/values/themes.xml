@@ -1,0 +1,5 @@
+<resources>
+    <style name="Base.Theme.DMA11" parent="Theme.Material3.DayNight.NoActionBar" />
+
+    <style name="Theme.DMA11" parent="Base.Theme.DMA11" />
+</resources>

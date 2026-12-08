@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">DMA11 Counter</string>
+    <string name="title">Counter with ViewModel</string>
+    <string name="viewmodel_label">ViewModel state (survives rotation)</string>
+    <string name="field_label">Activity field (lost on rotation)</string>
+    <string name="plus">+1</string>
+    <string name="minus">−1</string>
+    <string name="reset">Reset</string>
+    <string name="plus_field">+1 field</string>
+    <string name="msg_max">Maximum reached (%1$d)</string>
+    <string name="msg_zero">The counter is at zero</string>
+    <string name="hint_rotate">Press +1 a few times, then rotate the device.</string>
+</resources>
