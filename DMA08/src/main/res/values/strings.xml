@@ -11,4 +11,6 @@
     <string name="source_firebase">Source: Firebase (copied to Room)</string>
     <string name="source_network">Source: REST API (copied to Room)</string>
     <string name="source_room">Source: local database (Room)</string>
+    <string name="error_save_failed">The change could not be saved in Firebase.</string>
+    <string name="error_no_firebase">Firebase is not set up, so the change was not saved.</string>
 </resources>

@@ -28,6 +28,10 @@ public abstract class TodoDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     public abstract void insertAll(List<Todo> todos);
 
+    // Changes one column of one row (the checkbox)
+    @Query("UPDATE todos SET completed = :completed WHERE id = :id")
+    public abstract void setCompleted(int id, boolean completed);
+
     @Query("DELETE FROM todos")
     public abstract void deleteAll();
 

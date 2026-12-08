@@ -2,6 +2,7 @@ package ro.ase.ie.dma08.ui;
 
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -54,6 +55,15 @@ public class MainActivity extends AppCompatActivity {
 
         binding.btnRetry.setOnClickListener(v -> viewModel.loadTodos());
         viewModel.getState().observe(this, this::render);   // render() runs on every new state
+
+        // A tick on a checkbox goes to the ViewModel
+        adapter.setOnCompletedChangedListener(viewModel::setCompleted);
+        viewModel.getMessage().observe(this, messageRes -> {
+            if (messageRes != null) {
+                Toast.makeText(this, messageRes, Toast.LENGTH_LONG).show();
+                viewModel.messageShown();
+            }
+        });
     }
 
     private void render(UiState state) {

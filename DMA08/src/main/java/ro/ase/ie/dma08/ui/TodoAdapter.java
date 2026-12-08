@@ -32,8 +32,19 @@ public class TodoAdapter extends ListAdapter<Todo, TodoAdapter.TodoViewHolder> {
         }
     };
 
+    /** Tells the screen that the user ticked or unticked a checkbox. */
+    public interface OnCompletedChangedListener {
+        void onCompletedChanged(Todo todo, boolean completed);
+    }
+
+    private OnCompletedChangedListener listener;
+
     public TodoAdapter() {
         super(DIFF);
+    }
+
+    public void setOnCompletedChangedListener(OnCompletedChangedListener listener) {
+        this.listener = listener;
     }
 
     static class TodoViewHolder extends RecyclerView.ViewHolder {
@@ -60,6 +71,14 @@ public class TodoAdapter extends ListAdapter<Todo, TodoAdapter.TodoViewHolder> {
         holder.binding.tvTitle.setText(todo.getTitle());
         holder.binding.tvUser.setText(
                 holder.itemView.getContext().getString(R.string.user_format, todo.getUserId()));
+
+        // Remove the old listener first: a recycled row must not report the value we set from code
+        holder.binding.cbCompleted.setOnCheckedChangeListener(null);
         holder.binding.cbCompleted.setChecked(todo.isCompleted());
+        holder.binding.cbCompleted.setOnCheckedChangeListener((button, checked) -> {
+            if (listener != null) {
+                listener.onCompletedChanged(todo, checked);
+            }
+        });
     }
 }

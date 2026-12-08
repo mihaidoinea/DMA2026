@@ -7,13 +7,11 @@
     android:paddingHorizontal="16dp"
     android:paddingVertical="12dp">
 
-    <!-- Display only: the user cannot change it -->
+    <!-- The user can tick it: the change goes to Firebase through the ViewModel and the repository -->
     <CheckBox
         android:id="@+id/cbCompleted"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:clickable="false"
-        android:focusable="false" />
+        android:layout_height="wrap_content" />
 
     <LinearLayout
         android:layout_width="0dp"

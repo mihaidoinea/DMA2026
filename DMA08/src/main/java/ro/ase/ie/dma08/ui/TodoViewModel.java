@@ -7,6 +7,7 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import ro.ase.ie.dma08.data.TodoRepository;
@@ -26,6 +27,9 @@ public class TodoViewModel extends AndroidViewModel {
     // Private and writable here, public and read-only in getState()
     private final MutableLiveData<UiState> state = new MutableLiveData<>();
 
+    // One-time messages for the user (a Toast). The Activity calls messageShown() afterwards.
+    private final MutableLiveData<Integer> message = new MutableLiveData<>();
+
     // Counts the loads. A slow answer to an old load must not replace the result of a newer one
     private int lastRequest = 0;
 
@@ -37,6 +41,48 @@ public class TodoViewModel extends AndroidViewModel {
 
     public LiveData<UiState> getState() {
         return state;
+    }
+
+    public LiveData<Integer> getMessage() {
+        return message;
+    }
+
+    public void messageShown() {
+        message.setValue(null);
+    }
+
+    /**
+     * The user ticked a checkbox. The screen changes at once; the repository sends the value to
+     * Firebase. If that fails, the checkbox goes back and the user gets a message.
+     */
+    public void setCompleted(Todo todo, boolean completed) {
+        showCompleted(todo.getId(), completed);
+
+        repository.setCompleted(todo, completed, new TodoRepository.SaveCallback() {
+            @Override
+            public void onSuccess() {
+                // nothing to do: the screen already shows the new value
+            }
+
+            @Override
+            public void onError(int messageRes) {
+                showCompleted(todo.getId(), !completed);   // undo
+                message.setValue(messageRes);
+            }
+        });
+    }
+
+    /** Publishes a copy of the current list where one todo has a different "completed" value. */
+    private void showCompleted(int todoId, boolean completed) {
+        UiState current = state.getValue();
+        if (current == null || current.todos == null) {
+            return;
+        }
+        List<Todo> updated = new ArrayList<>();
+        for (Todo t : current.todos) {
+            updated.add(t.getId() == todoId ? t.withCompleted(completed) : t);
+        }
+        state.setValue(UiState.success(updated, current.source));
     }
 
     /** Also used by the Retry button. */

@@ -42,6 +42,12 @@ public class TodoFirebaseSource {
         void onError(@NonNull Exception e);
     }
 
+    public interface SaveCallback {
+        void onSuccess();
+
+        void onError(@NonNull Exception e);
+    }
+
     private final DatabaseReference todosRef;
 
     private TodoFirebaseSource(DatabaseReference todosRef) {
@@ -93,6 +99,25 @@ public class TodoFirebaseSource {
         todosRef.setValue(tree)
                 .addOnSuccessListener(v -> Log.i(TAG, "write OK"))
                 .addOnFailureListener(e -> Log.e(TAG, "write failed", e));
+    }
+
+    /**
+     * Sends ONE value to Firebase: todos/{id}/completed. Nothing else in the tree is touched.
+     * <p>
+     * Offline, Firebase keeps the change in memory and sends it when the connection returns;
+     * the success listener runs only after the server has confirmed it.
+     */
+    public void setCompleted(int id, boolean completed, SaveCallback callback) {
+        Log.d(TAG, "writing todos/" + id + "/completed = " + completed);
+        todosRef.child(String.valueOf(id)).child("completed").setValue(completed)
+                .addOnSuccessListener(v -> {
+                    Log.i(TAG, "todos/" + id + "/completed saved");
+                    callback.onSuccess();
+                })
+                .addOnFailureListener(e -> {
+                    Log.e(TAG, "writing todos/" + id + "/completed failed", e);
+                    callback.onError(e);
+                });
     }
 
     private static List<Todo> toList(DataSnapshot snapshot) {

@@ -27,6 +27,21 @@ If Firebase itself fails (not set up, no connection, no answer in 8 seconds) it 
     └─ failed ─►    └─ failed ──► Room ───────────► screen
 ```
 
+## The checkbox
+
+Ticking a checkbox sends the new value **directly to Firebase** (only `todos/{id}/completed`, nothing else in the tree):
+
+```
+checkbox ─► TodoAdapter listener ─► TodoViewModel.setCompleted() ─► TodoRepository.setCompleted()
+                                       │ (screen changes at once)      ├─► Room: UPDATE todos SET completed...
+                                       │                               └─► Firebase: todos/{id}/completed
+                                       └─ on failure: checkbox goes back + Toast
+```
+
+- Firebase is the master copy: if it refuses the write (for example the rules block it), Room and the screen go back to the old value.
+- Without Firebase set up the change is refused with a message (nothing is saved).
+- Offline, Firebase keeps the write in memory and sends it when the connection returns, so the checkbox stays ticked. If the app is closed before that, the change is lost, and the next load takes the old value from Firebase.
+
 ## Classes
 
 | Class | Job |
@@ -35,7 +50,7 @@ If Firebase itself fails (not set up, no connection, no answer in 8 seconds) it 
 | `ui/TodoViewModel` | keeps the `LiveData<UiState>` across rotations; `loadTodos()` also used by Retry |
 | `ui/UiState` | loading / success (list + source) / error (message) |
 | `data/TodoRepository` | the rules above |
-| `data/firebase/TodoFirebaseSource` | read and write the node `todos` |
+| `data/firebase/TodoFirebaseSource` | read and write the node `todos`, update one `completed` value |
 | `data/local/AppDatabase`, `TodoDao` | Room |
 | `network/ApiClient`, `TodoApi` | Retrofit |
 | `model/Todo` | one class for Gson (JSON), Room (row) and Firebase (tree node) |
@@ -48,7 +63,7 @@ If Firebase itself fails (not set up, no connection, no answer in 8 seconds) it 
 
 ## Firebase setup (once)
 
-1. Firebase console → create a project → add an Android app with package `ro.ase.ie.dma08b`.
+1. Firebase console → create a project → add an Android app with package `ro.ase.ie.dma08`.
 2. Build → **Realtime Database** → Create database. This is *not* Firestore (a different product) and *not* Storage (files).
 3. **Then** download `google-services.json` and put it in `DMA08/` (after step 2 the file contains the database URL).
 4. Realtime Database → Rules. For the lecture only, open the node `todos` (the default rules are `false`, which blocks everything):
@@ -78,4 +93,6 @@ Filter with `tag:DMA08` or `message:DMA08`:
 2. Close and reopen: label says *Firebase*.
 3. Airplane mode: the label says *local database* and a snackbar offers Retry.
 4. Airplane mode + clear the app data: the error message with Retry.
-5. Delete the node `todos` in the console and reopen: step 2 runs again.
+5. Tick a checkbox: in the console the value of `todos/{id}/completed` changes. Close and reopen: it stays ticked.
+6. Change the rules to `".write": false` and tick a checkbox: the box goes back and a message appears.
+7. Delete the node `todos` in the console and reopen: step 2 runs again.

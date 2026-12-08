@@ -70,6 +70,19 @@ public class Todo {
         return completed;
     }
 
+    /**
+     * @return a NEW todo with a different "completed" value. The old object is left alone, so
+     * DiffUtil can compare old and new and see that this row changed.
+     */
+    public Todo withCompleted(boolean completed) {
+        Todo copy = new Todo();
+        copy.id = id;
+        copy.userId = userId;
+        copy.title = title;
+        copy.completed = completed;
+        return copy;
+    }
+
     public void setCompleted(boolean completed) {
         this.completed = completed;
     }

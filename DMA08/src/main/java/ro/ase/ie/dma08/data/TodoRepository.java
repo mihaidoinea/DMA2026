@@ -65,6 +65,13 @@ public class TodoRepository {
         void onError(int messageRes, Object... formatArgs);
     }
 
+    /** Result of a save. Exactly one of the two methods is called, on the main thread. */
+    public interface SaveCallback {
+        void onSuccess();
+
+        void onError(int messageRes);
+    }
+
     private final TodoApi api = ApiClient.getTodoApi();
     private final TodoDao dao;
 
@@ -83,6 +90,33 @@ public class TodoRepository {
 
     public void loadTodos(LoadCallback callback) {
         loadFromFirebase(callback);
+    }
+
+    /**
+     * The checkbox was ticked: send the new value straight to Firebase, and keep Room in step.
+     * Firebase is the master copy: if it refuses the change, Room goes back to the old value too.
+     */
+    public void setCompleted(Todo todo, boolean completed, SaveCallback callback) {
+        if (firebase == null) {
+            Log.w(TAG, "setCompleted: Firebase is not set up, nothing saved");
+            callback.onError(R.string.error_no_firebase);
+            return;
+        }
+        Log.d(TAG, "setCompleted: todo " + todo.getId() + " -> " + completed + " (Firebase + Room)");
+        saveCompletedInRoom(todo.getId(), completed);
+
+        firebase.setCompleted(todo.getId(), completed, new TodoFirebaseSource.SaveCallback() {
+            @Override
+            public void onSuccess() {
+                callback.onSuccess();
+            }
+
+            @Override
+            public void onError(@NonNull Exception e) {
+                saveCompletedInRoom(todo.getId(), !completed);   // undo the local copy
+                callback.onError(R.string.error_save_failed);
+            }
+        });
     }
 
     // ---------- Step 1: Firebase ----------
@@ -184,6 +218,10 @@ public class TodoRepository {
             dao.replaceAll(todos);   // background thread
             Log.d(TAG, "Room now holds " + todos.size() + " todos");
         });
+    }
+
+    private void saveCompletedInRoom(int id, boolean completed) {
+        dbExecutor.execute(() -> dao.setCompleted(id, completed));   // background thread
     }
 
     /**
