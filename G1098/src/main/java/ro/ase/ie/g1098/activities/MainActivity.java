@@ -6,6 +6,7 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -26,6 +27,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
+import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
@@ -51,6 +53,8 @@ public class MainActivity extends AppCompatActivity implements MovieAdapter.OnMo
     private MovieAdapter movieAdapter;
     private MovieViewModel viewModel;   // holds the list and the state; survives rotation
     private Snackbar errorSnackbar;
+    private MaterialToolbar toolbar;
+    private TextView tvEmpty;
 
     private SwipeRefreshLayout swipeRefresher;
 
@@ -101,6 +105,11 @@ public class MainActivity extends AppCompatActivity implements MovieAdapter.OnMo
         movieAdapter.submitMovies(state.movies);
         swipeRefresher.setRefreshing(state.loading);
 
+        // Both values are computed from the list in the state: no counter to keep in sync
+        int count = state.movies.size();
+        toolbar.setTitle(getString(R.string.title_with_count, count));
+        tvEmpty.setVisibility(count == 0 ? View.VISIBLE : View.GONE);
+
         if (state.error == null) {
             if (errorSnackbar != null) {
                 errorSnackbar.dismiss();
@@ -143,6 +152,8 @@ public class MainActivity extends AppCompatActivity implements MovieAdapter.OnMo
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(movieAdapter);
         swipeRefresher=findViewById(R.id.swipeRefresher);
+        toolbar = findViewById(R.id.topAppBar);
+        tvEmpty = findViewById(R.id.tvEmpty);
     }
 
     @Override
