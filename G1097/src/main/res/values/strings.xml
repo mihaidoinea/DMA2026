@@ -1,5 +1,7 @@
 <resources>
     <string name="app_name">G1097</string>
+    <string name="empty_movies">No movies yet. Tap + to add one.</string>
+    <string name="title_with_count">Movies (%1$d)</string>
     <string-array name="items">
         <item>Item 1</item>
         <item>Item 2</item>
