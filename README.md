@@ -18,6 +18,7 @@ Each module is a standalone app that can be installed and run on its own.
 | [`DMA05`](#dma05--input-controls-and-view-binding) | Lecture | Input controls, listeners, View Binding |
 | [`DMA06`](#dma06--from-listview-to-recyclerview) | Lecture | `ListView`, custom adapters, `RecyclerView` |
 | [`DMA07`](#dma07--asynchronous-work) | Lecture | Threads, `Handler`, executors, WorkManager, `ViewModel` |
+| [`DMA12`](#dma12--2d-graphics) | Lecture | `Bitmap`, `Paint`, `Shader`, `Canvas`, `Path`, `ShapeDrawable`, XML shapes, frame animation |
 | [`G1096` – `G1099`](#laboratory-projects-g1096--g1099) | Laboratory | Movie manager app, built step by step during the seminars |
 
 ## Lecture examples
@@ -94,6 +95,12 @@ The four problems in demo 7:
 | Result delivered to a destroyed Activity | Thread updating the old instance after rotation | `ViewModel` + `LiveData` (`ProblemsViewModel`) |
 
 **Try it:** for problems 3 and 4, rotate the device while the task is running and compare the two variants.
+
+### DMA12 — 2D graphics
+
+One screen with a chip per lecture topic; each chip shows a custom `View` that draws one group of APIs. See [`DMA12/README.md`](DMA12/README.md) for the map between slides and classes.
+
+**Try it:** tap the *Shaders* screen to cycle `CLAMP` / `REPEAT` / `MIRROR`, and tap the *Clock* to switch between `postInvalidate()` from a thread and `postInvalidateOnAnimation()`.
 
 ## Laboratory projects (G1096 – G1099)
 

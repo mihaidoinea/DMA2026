@@ -35,4 +35,5 @@ include(":DMA07")
 include(":DMA08")
 include(":DMA09")
 include(":DMA11")
+include(":DMA12")
 
