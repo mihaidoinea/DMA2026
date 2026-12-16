@@ -1,8 +1,11 @@
 package ro.ase.ie.g1097.viewmodel;
 
+import android.app.Application;
+
+import androidx.annotation.NonNull;
+import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
-import androidx.lifecycle.ViewModel;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,17 +17,42 @@ import ro.ase.ie.g1097.model.Movie;
  * Keeps the list of movies and the state of the screen. The system keeps it alive when the
  * screen rotates, so the list is not lost and the download is not started again.
  * Every change creates a NEW list and a new UiState: the Activity never changes the list itself.
+ * <p>
+ * The movies are saved in a Room database (see MovieRepository). Every change is shown at once,
+ * then saved; when the database answers, the screen shows the list exactly as it was saved.
+ * <p>
+ * AndroidViewModel instead of ViewModel: the database needs a Context. getApplication() is safe to
+ * keep here, unlike an Activity, which is destroyed on every rotation.
  */
-public class MovieViewModel extends ViewModel {
+public class MovieViewModel extends AndroidViewModel {
 
-    private final MovieRepository repository = new MovieRepository();
+    private final MovieRepository repository;
 
     // Private and writable here, public and read-only in getState()
     private final MutableLiveData<UiState> state = new MutableLiveData<>();
 
-    public MovieViewModel() {
-        state.setValue(new UiState(repository.getSampleMovies(), false, null, null));
-        loadRemoteMovies();   // first download; rotating the screen does not repeat it
+    /** Used after every database read or write: shows the saved list. */
+    private final MovieRepository.Callback<List<Movie>> showSavedList =
+            new MovieRepository.Callback<List<Movie>>() {
+                @Override
+                public void onSuccess(List<Movie> savedMovies) {
+                    publish(savedMovies);
+                }
+
+                @Override
+                public void onError(String message) {
+                    // The change was refused: show why, and go back to what is really saved
+                    showMessage(message);
+                    repository.loadMovies(showSavedList);
+                }
+            };
+
+    public MovieViewModel(@NonNull Application application) {
+        super(application);
+        repository = new MovieRepository(application);
+        state.setValue(new UiState(new ArrayList<>(), false, null, null));
+        repository.loadMovies(showSavedList);   // what was saved last time: works without Internet
+        loadRemoteMovies();                     // first download; rotating the screen does not repeat it
     }
 
     public LiveData<UiState> getState() {
@@ -41,25 +69,29 @@ public class MovieViewModel extends ViewModel {
         }
         state.setValue(new UiState(now.movies, true, null, null));
 
-        repository.loadRemoteMovies(new MovieRepository.Callback() {
+        repository.loadRemoteMovies(new MovieRepository.Callback<Integer>() {
             @Override
-            public void onSuccess(List<Movie> remoteMovies) {
-                // Callbacks arrive on the main thread, so setValue() is allowed
-                int initialSize = state.getValue().movies.size();
-                List<Movie> merged = new ArrayList<>(state.getValue().movies);
-                for (Movie movie : remoteMovies) {
-                    if (!merged.contains(movie)) {   // Movie.equals(): same title and release date
-                        merged.add(movie);
+            public void onSuccess(Integer added) {
+                // The new movies are in the database now: read the whole list again
+                repository.loadMovies(new MovieRepository.Callback<List<Movie>>() {
+                    @Override
+                    public void onSuccess(List<Movie> savedMovies) {
+                        String message = added == 0
+                                ? "No new movies on the server"
+                                : added + " movies downloaded";
+                        state.setValue(new UiState(savedMovies, false, null, message));
                     }
-                }
-                String message = remoteMovies.isEmpty()
-                        ? "No movies on the server"
-                        : merged.size() - initialSize + " movies downloaded";
-                state.setValue(new UiState(merged, false, null, message));
+
+                    @Override
+                    public void onError(String message) {
+                        state.setValue(new UiState(state.getValue().movies, false, null, message));
+                    }
+                });
             }
 
             @Override
             public void onError(String message) {
+                // No Internet: the saved movies stay on screen, with the error and Retry
                 state.setValue(new UiState(state.getValue().movies, false, message, null));
             }
         });
@@ -70,13 +102,17 @@ public class MovieViewModel extends ViewModel {
     public void addMovie(Movie movie) {
         List<Movie> movies = copyOfMovies();
         movies.add(movie);
-        publish(movies);
+        publish(movies);                                 // shown at once...
+        repository.addMovie(movie, showSavedList);       // ...then saved
     }
 
     public void updateMovie(int position, Movie movie) {
         List<Movie> movies = copyOfMovies();
+        // The form builds a new Movie: give it the id of the row it replaces
+        movie.setId(movies.get(position).getId());
         movies.set(position, movie);
         publish(movies);
+        repository.updateMovie(movie, showSavedList);
     }
 
     /** @return the removed movie, so the screen can offer Undo */
@@ -84,6 +120,7 @@ public class MovieViewModel extends ViewModel {
         List<Movie> movies = copyOfMovies();
         Movie removed = movies.remove(position);
         publish(movies);
+        repository.deleteMovie(removed, showSavedList);
         return removed;
     }
 
@@ -93,6 +130,7 @@ public class MovieViewModel extends ViewModel {
         int restoreAt = Math.min(position, movies.size());   // the list may have shrunk meanwhile
         movies.add(restoreAt, movie);
         publish(movies);
+        repository.restoreMovie(movie, showSavedList);   // same id → same place after saving
         return restoreAt;
     }
 
@@ -115,6 +153,11 @@ public class MovieViewModel extends ViewModel {
     private void publish(List<Movie> movies) {
         UiState now = state.getValue();
         state.setValue(new UiState(movies, now.loading, now.error, now.message));
+    }
+
+    private void showMessage(String message) {
+        UiState now = state.getValue();
+        state.setValue(new UiState(now.movies, now.loading, now.error, message));
     }
 
     @Override
