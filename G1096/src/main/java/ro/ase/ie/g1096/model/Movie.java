@@ -2,6 +2,7 @@ package ro.ase.ie.g1096.model;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.Objects;
 
 public class Movie implements Serializable {
     private String title; //EditText
@@ -30,6 +31,18 @@ public class Movie implements Serializable {
         this.approval = approval;
         this.onWatchlist = onWatchlist;
         this.posterUrl = posterUrl;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Movie)) return false;
+        Movie movie = (Movie) o;
+        return Objects.equals(getTitle(), movie.getTitle()) && Objects.equals(getRelease(), movie.getRelease());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getTitle(), getRelease());
     }
 
     @Override
