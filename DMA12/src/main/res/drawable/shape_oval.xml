@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- oval filled with a gradient: type linear | radial | sweep -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <gradient
+        android:angle="45"
+        android:endColor="#FF3DDC84"
+        android:startColor="#FF4285F4"
+        android:type="linear" />
+    <size
+        android:width="96dp"
+        android:height="72dp" />
+</shape>

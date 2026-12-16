@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <!-- used by ColorsView through ContextCompat.getColor(context, R.color.brand) -->
+    <color name="brand">#FF00897B</color>
+    <color name="android_green">#FF3DDC84</color>
+    <color name="ink">#FF1F2433</color>
+</resources>

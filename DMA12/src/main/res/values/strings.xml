@@ -1,0 +1,44 @@
+<resources>
+    <string name="app_name">DMA12 2D Graphics</string>
+    <string name="title">2D Graphics on Android</string>
+
+    <string name="demo_bitmap">Bitmap</string>
+    <string name="demo_colors">Colors</string>
+    <string name="demo_shaders">Shaders</string>
+    <string name="demo_paint">Paint</string>
+    <string name="demo_canvas">Canvas</string>
+    <string name="demo_path">Path</string>
+    <string name="demo_transform">Clip &amp; transform</string>
+    <string name="demo_clock">Clock thread</string>
+    <string name="demo_shapes">ShapeDrawable</string>
+    <string name="demo_xml">XML shapes</string>
+    <string name="demo_sketch">Finger paint</string>
+
+    <string name="api_bitmap">BitmapFactory · createBitmap · createScaledBitmap · compress</string>
+    <string name="api_colors">Color.argb · parseColor · ContextCompat.getColor · alpha</string>
+    <string name="api_shaders">BitmapShader · Linear/Radial/SweepGradient · ComposeShader · TileMode</string>
+    <string name="api_paint">Paint.Style · Cap · Join · PathEffect · setAntiAlias</string>
+    <string name="api_canvas">drawPoints · drawLine · drawRect · drawArc · drawText · drawPicture</string>
+    <string name="api_path">addCircle · addRect · addPath · FillType · drawTextOnPath</string>
+    <string name="api_transform">save · translate · rotate · scale · skew · clipPath · restore</string>
+    <string name="api_clock">postInvalidate() from a thread vs postInvalidateOnAnimation()</string>
+    <string name="api_shapes">ShapeDrawable · RectShape · OvalShape · ArcShape · PathShape</string>
+    <string name="api_xml">&lt;shape&gt; · @drawable · AnimationDrawable</string>
+    <string name="api_sketch">onTouchEvent · Path · Canvas(Bitmap) · compress(PNG)</string>
+
+    <string name="label_rectangle">rectangle + corners</string>
+    <string name="label_oval">oval + gradient</string>
+    <string name="label_ring">ring</string>
+    <string name="label_line">line (dashed)</string>
+    <string name="label_java">set from Java</string>
+    <string name="label_animation">animation-list (frames)</string>
+    <string name="shape_button">Button with a shape background</string>
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+
+    <string name="clear">Clear</string>
+    <string name="save">Save PNG</string>
+    <string name="color">Color</string>
+    <string name="saved_to">Saved: %1$s</string>
+    <string name="save_failed">Could not save the drawing</string>
+</resources>

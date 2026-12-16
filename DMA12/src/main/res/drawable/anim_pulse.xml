@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lecture: "Animation" – frame by frame. Each <item> is one frame (any drawable)
+     shown for android:duration milliseconds. oneshot="false" = loop forever. -->
+<animation-list xmlns:android="http://schemas.android.com/apk/res/android"
+    android:oneshot="false">
+    <item android:duration="90">
+        <inset android:inset="36dp">
+            <shape android:shape="oval">
+                <solid android:color="#FF4285F4" />
+            </shape>
+        </inset>
+    </item>
+    <item android:duration="90">
+        <inset android:inset="28dp">
+            <shape android:shape="oval">
+                <solid android:color="#FF3F8FE6" />
+            </shape>
+        </inset>
+    </item>
+    <item android:duration="90">
+        <inset android:inset="20dp">
+            <shape android:shape="oval">
+                <solid android:color="#FF3A9AD0" />
+            </shape>
+        </inset>
+    </item>
+    <item android:duration="90">
+        <inset android:inset="12dp">
+            <shape android:shape="oval">
+                <solid android:color="#FF35B4A8" />
+            </shape>
+        </inset>
+    </item>
+    <item android:duration="90">
+        <inset android:inset="6dp">
+            <shape android:shape="oval">
+                <solid android:color="#FF3DDC84" />
+            </shape>
+        </inset>
+    </item>
+    <item android:duration="90">
+        <inset android:inset="12dp">
+            <shape android:shape="oval">
+                <solid android:color="#FF35B4A8" />
+            </shape>
+        </inset>
+    </item>
+    <item android:duration="90">
+        <inset android:inset="20dp">
+            <shape android:shape="oval">
+                <solid android:color="#FF3A9AD0" />
+            </shape>
+        </inset>
+    </item>
+    <item android:duration="90">
+        <inset android:inset="28dp">
+            <shape android:shape="oval">
+                <solid android:color="#FF3F8FE6" />
+            </shape>
+        </inset>
+    </item>
+</animation-list>

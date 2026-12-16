@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- line: only the stroke is drawn, horizontally, through the middle of the view -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="line">
+    <stroke
+        android:width="4dp"
+        android:color="#FF1F2433"
+        android:dashWidth="12dp"
+        android:dashGap="8dp" />
+</shape>
