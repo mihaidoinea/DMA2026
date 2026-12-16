@@ -19,6 +19,7 @@ swiperefreshlayout = "1.1.0"
 room = "2.7.2"
 firebaseBom = "35.2.0"
 googleServices = "4.6.0"
+firebaseDatabase = "23.0.1"
 
 [libraries]
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -41,6 +42,7 @@ room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
 firebase-database = { group = "com.google.firebase", name = "firebase-database" }
 room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+google-firebase-database = { group = "com.google.firebase", name = "firebase-database", version.ref = "firebaseDatabase" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
